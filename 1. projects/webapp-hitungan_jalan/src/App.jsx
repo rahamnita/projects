@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Plus, Trash2, Users, Receipt, ArrowRight, Wallet, Copy, Check, RotateCcw } from 'lucide-react';
+import { Plus, Trash2, Users, Receipt, ArrowRight, Wallet, Copy, Check, RotateCcw, MapPin } from 'lucide-react';
 
 const STORAGE_KEY = 'hitungan_jalan_v1';
 
@@ -13,6 +13,7 @@ export default function App() {
     }
   }, []);
 
+  const [tripTitle, setTripTitle] = useState(savedData?.tripTitle || '');
   const [members, setMembers] = useState(savedData?.members || ['Andi', 'Budi', 'Citra']);
   const [newMember, setNewMember] = useState('');
 
@@ -28,8 +29,8 @@ export default function App() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ members, expenses }));
-  }, [members, expenses]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ tripTitle, members, expenses }));
+  }, [tripTitle, members, expenses]);
 
   const formatIDR = (num) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
@@ -77,6 +78,7 @@ export default function App() {
   const handleResetTrip = () => {
     if (!window.confirm('Hapus semua data anggota dan pengeluaran?')) return;
     localStorage.removeItem(STORAGE_KEY);
+    setTripTitle(''); // <-- Add this line
     setMembers([]);
     setExpenses([]);
     setPaidBy('');
@@ -129,8 +131,13 @@ export default function App() {
   const totalTripCost = expenses.reduce((sum, exp) => sum + exp.amount, 0);
 
   const handleCopySummary = () => {
+    const headerText = tripTitle.trim()
+      ? `*Ringkasan Hitungan Jalan: ${tripTitle.trim()}*`
+      : `*Ringkasan Hitungan Jalan*`;
+
     const lines = [
-      `*Ringkasan Hitungan Jalan*`,
+      // `*Ringkasan Hitungan Jalan*`,
+      headerText,
       `Total Pengeluaran: ${formatIDR(totalTripCost)}`,
       ``,
       `*Pelunasan:*`,
@@ -149,7 +156,25 @@ export default function App() {
         <header className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Hitungan Jalan</h1>
-            <p className="text-sm text-slate-500">Catat pengeluaran liburan & hitung pelunasan</p>
+            <p className="text-sm text-slate-500">Catat pengeluaran liburan & hitung pelunasan
+              {/* {tripTitle.trim()&&({tripTitle.trim()} */}
+              </p>
+            {/* Add these lines right below the <p> tag */}
+             {tripTitle.trim() && (
+            //   // <p className="mt-1 inline-block px-2.5 py-0.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full">
+               <p> 
+              {tripTitle.trim()}
+               </p>
+            )}
+            <p><strong><font color ="red">YANG PERLU DITAMBAH:
+              {/* <br> */}  
+              <p>1. dibagi untuk siapa saja perlu dibenerin ux-nya karena gak jelas dia selected apa engga </p>
+              <p>2. perlu dibikin 1 orang jadi ketua perjalanan dan bisa ngebagi link yang sama ke beberapa orang</p>
+              <p>3. perlu dipikirin owner page-nya ini siapa</p>
+              <p>4. ngedit/ngapus anggota liburan</p>
+              <p>5. nambah tag pengeluarannya pake cash/qris buat dokumentasi</p>
+              <p>6. next dev: kalo gak bisa image prosessing, bikin mesin untuk bisa ngitung split bill</p>
+              </font></strong></p>
           </div>
           <button
             type="button"
@@ -159,6 +184,22 @@ export default function App() {
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>
         </header>
+
+                {/* 0. Trip Title Section */}
+        <section className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div className="flex items-center gap-2 font-semibold text-slate-800">
+            <MapPin className="w-5 h-5 text-indigo-600" />
+            <h2>Judul Perjalanan</h2>
+          </div>
+          <input
+            type="text"
+            placeholder="Masukkan Judul Perjalanan (misal: Liburan Bandung)"
+            value={tripTitle}
+            onChange={(e) => setTripTitle(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </section>
+
 
         <section className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
